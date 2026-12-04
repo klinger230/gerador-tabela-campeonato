@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Gerador de Tabela de Campeonato</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f5f1; --surface:#ffffff; --surface2:#eef1ea; --ink:#142118; --muted:#5c6b5f; --line:#dde3da;
+    --green:#0b5d2e; --green2:#0e7a3c; --lime:#c6f16d; --lime-ink:#1d2b0a;
+    --blue:#2563eb; --orange:#ea7a12; --red:#d92d20; --red-bg:#fef3f2;
+    --g4:#0e7a3c; --pre:#2563eb; --sula:#ea7a12; --z4:#d92d20;
+    --shadow:0 10px 30px rgba(16,40,20,.08);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d130e; --surface:#151d16; --surface2:#1b251c; --ink:#eef3ec; --muted:#9aab9d; --line:#2a352b; --shadow:0 10px 30px rgba(0,0,0,.35); --red-bg:#2a1512; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:38px}
+  button{cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+  /* HERO */
+  .hero{background:var(--green);color:#fff;border-radius:20px;padding:22px 22px 18px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-40px;top:-60px;width:280px;height:280px;border:36px solid rgba(255,255,255,.08);border-radius:50%}
+  .hero-top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--lime);margin:0 0 6px}
+  .hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(32px,5vw,52px);line-height:.95;margin:0;text-transform:uppercase;letter-spacing:.02em;max-width:640px}
+  .hero p{margin:8px 0 0;color:#d9eadb;max-width:560px;line-height:1.45;font-size:15px}
+  .hero-stats{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1;margin-top:18px}
+  .hstat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 14px;min-width:108px}
+  .hstat b{display:block;font-size:22px;line-height:1;font-family:"Barlow Condensed",sans-serif;letter-spacing:.02em}
+  .hstat span{font-size:12px;color:#d9eadb;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .champ-input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:10px 12px;font-weight:700;font-size:15px;min-width:240px;width:100%}
+  .champ-input::placeholder{color:#cfe3d1}
+  .hero-edit{max-width:320px;width:100%}
+  .hero-edit label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);display:block;margin-bottom:6px}
+  /* LAYOUT */
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:16px;margin-top:16px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .card-h{padding:16px 18px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .card-h h2{font-family:"Barlow Condensed",sans-serif;font-size:24px;margin:0;text-transform:uppercase;letter-spacing:.03em;line-height:1}
+  .card-h p{margin:5px 0 0;color:var(--muted);font-size:13.5px;line-height:1.4}
+  .card-b{padding:16px 18px 18px}
+  label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+  label.f:first-child{margin-top:0}
+  input[type="text"],select{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:15px}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  .btn{border:0;border-radius:999px;padding:11px 18px;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+  .btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:var(--green2)}
+  .btn-lime{background:var(--lime);color:var(--lime-ink)}
+  .btn-ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+  .btn-danger{background:var(--red-bg);color:var(--red);border:1px solid #f3c6c0}
+  .btn-sm{padding:8px 13px;font-size:13.5px;min-height:36px}
+  .btn-block{width:100%}
+  /* TEAMS */
+  .team-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .crest{width:36px;height:36px;border-radius:50%;flex:0 0 36px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;letter-spacing:.02em;overflow:hidden;cursor:pointer}
+  .crest:hover{opacity:.85}
+  .crest img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .icon-picker{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:16px;width:min(340px,92vw);z-index:60}
+  .icon-picker-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .icon-picker-h b{font-family:"Barlow Condensed",sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.03em}
+  .icon-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+  .icon-opt{border:1px solid var(--line);background:var(--surface2);border-radius:10px;font-size:22px;line-height:1;padding:9px 0;min-height:44px}
+  .icon-opt:hover{border-color:var(--green2)}
+  .icon-picker-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .icon-picker-actions .btn{flex:1;white-space:nowrap}
+  .team-row input{flex:1}
+  .icon-btn{width:38px;height:38px;flex:0 0 38px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font-size:18px;line-height:1;color:var(--muted)}
+  .hint{font-size:13px;color:var(--muted);line-height:1.45;background:var(--surface2);border-radius:10px;padding:10px 12px;margin-top:12px}
+  .hint b{color:var(--ink)}
+  /* TABLE */
+  .table-wrap{overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  thead th{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 6px;border-bottom:1px solid var(--line);text-align:center;background:var(--surface2)}
+  thead th.left, tbody td.left{text-align:left}
+  tbody td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:var(--surface2)}
+  .pos{font-weight:800;width:34px}
+  .zone{width:5px;padding:0 !important}
+  .z-g4{background:var(--g4)} .z-pre{background:var(--pre)} .z-sula{background:var(--sula)} .z-z4{background:var(--z4)} .z-none{background:transparent}
+  .team-cell{display:flex;align-items:center;gap:10px;min-width:0}
+  .team-cell .crest{width:32px;height:32px;flex-basis:32px;font-size:11px}
+  .team-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pts{font-weight:800;font-size:16px}
+  .form{display:flex;gap:3px;justify-content:center;align-items:center}
+  .dot{width:20px;height:20px;min-height:20px;max-height:20px;flex:0 0 20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;line-height:1;overflow:hidden}
+  .dot.V{background:#12994a}.dot.E{background:#98a29a}.dot.D{background:#d92d20}.dot.blank{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:middle}
+  .criteria{padding:12px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5}
+  .criteria b{color:var(--ink)}
+  @media(max-width:640px){ .col-hide{display:none} .team-name{font-size:14px} table{font-size:13.5px} }
+  /* FIXTURES */
+  .fixtures-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .round{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;background:var(--surface)}
+  .round-h{background:var(--surface2);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .round-h b{font-family:"Barlow Condensed",sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.04em}
+  .round-h span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+  .match:first-of-type{border-top:0}
+  .mteam{font-weight:600;font-size:14.5px;line-height:1.25}
+  .mteam.home{text-align:right}
+  input.mteam{width:100%;min-width:0;background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 8px;color:inherit;font-family:inherit}
+  input.mteam:hover{border-color:var(--line)}
+  input.mteam:focus{outline:2px solid var(--green2);outline-offset:1px;background:var(--surface)}
+  .bye-input{width:auto;max-width:220px;background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 8px;color:inherit;font-family:inherit;font-weight:600;font-size:13.5px;text-align:center}
+  .bye-input:hover{border-color:var(--line)}
+  .bye-input:focus{outline:2px solid var(--green2);outline-offset:1px;background:var(--surface)}
+  .score{display:flex;align-items:center;gap:6px}
+  .score input{width:48px;height:42px;text-align:center;font-size:17px;font-weight:800;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0}
+  .score input:focus{outline:2px solid var(--green2);outline-offset:1px}
+  .score em{font-style:normal;color:var(--muted);font-weight:700}
+  .winner{color:var(--green);font-weight:800}
+  @media(prefers-color-scheme:dark){.winner{color:var(--lime)}}
+  .bye{padding:10px 14px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;text-align:center}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#142118;color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .empty{padding:28px 18px;text-align:center;color:var(--muted)}
+  footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center;line-height:1.5}
+  @media print{ .no-print{display:none !important} body{background:#fff} .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <p class="eyebrow">Pontos corridos • turno &amp; returno</p>
+        <h1>Gerador de Tabela<br>de Campeonato</h1>
+        <p>Monte os times, gere o cruzamento automático das rodadas, lance os placares e a classificação se atualiza na hora — com saldo de gols e todos os critérios de desempate.</p>
+      </div>
+      <div class="hero-edit">
+        <label for="champName">Nome do campeonato</label>
+        <input class="champ-input" id="champName" type="text" value="Brasileirão 2026 — Série A">
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><b id="statTeams">0</b><span>Times</span></div>
+      <div class="hstat"><b id="statRounds">0</b><span>Rodadas</span></div>
+      <div class="hstat"><b id="statPlayed">0/0</b><span>Jogos realizados</span></div>
+      <div class="hstat"><b id="statGoals">0</b><span>Gols marcados</span></div>
+      <div class="hstat"><b id="statAvg">0,00</b><span>Média / jogo</span></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- CONFIG -->
+    <aside class="card no-print">
+      <div class="card-h">
+        <div><h2>1 · Times e formato</h2><p>Edite os nomes, adicione ou remova times e escolha o formato. Depois gere a tabela de jogos.</p></div>
+      </div>
+      <div class="card-b">
+        <div id="teamList"></div>
+        <button class="btn btn-ghost btn-block" id="addTeamBtn" type="button">+ Adicionar time</button>
+
+        <label class="f" for="formatSel">Formato</label>
+        <select id="formatSel">
+          <option value="double" selected>Turno e returno (ida e volta)</option>
+          <option value="single">Somente turno (só ida)</option>
+        </select>
+
+        <label class="f" for="zoneSel">Zonas da tabela</label>
+        <select id="zoneSel">
+          <option value="br" selected>Brasileirão: G4 + Pré-Liberta (5º–6º) + Sul-Americana (7º–12º) + Z4</option>
+          <option value="simple">Simples: G4 + Z4</option>
+          <option value="none">Sem zonas coloridas</option>
+        </select>
+
+        <div style="height:14px"></div>
+        <button class="btn btn-primary btn-block" id="generateBtn" type="button">⚽ Gerar cruzamento de jogos</button>
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-ghost" id="shuffleBtn" type="button">Embaralhar ordem</button>
+          <button class="btn btn-ghost" id="resetTeamsBtn" type="button">Restaurar exemplo</button>
+        </div>
+
+        <div class="hint">
+          <b>Como funciona o cruzamento:</b> algoritmo de turno completo (método do círculo / Berger). Todo mundo enfrenta todo mundo uma vez por turno. Com número ímpar de times, um time folga por rodada. No returno, os confrontos se repetem com o mando invertido.
+        </div>
+        <div class="hint">
+          <b>Pontuação:</b> vitória = 3 pts · empate = 1 pt · derrota = 0 pt.
+        </div>
+        <div class="hint">
+          <b>Ícones:</b> clique no escudo do time ou no botão 😀 para escolher um emoji ou enviar uma imagem. O ícone aparece na lista, na classificação e no PNG exportado.
+        </div>
+      </div>
+    </aside>
+
+    <!-- STANDINGS + FIXTURES -->
+    <main>
+      <section class="card" id="exportArea">
+        <div class="card-h">
+          <div>
+            <h2 id="tableTitle">Classificação</h2>
+            <p id="tableSub">Atualizada automaticamente a cada placar lançado.</p>
+          </div>
+          <div class="toolbar no-print">
+            <button class="btn btn-lime btn-sm" id="exportBtn" type="button">⬇ Exportar tabela em PNG</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table aria-label="Tabela de classificação">
+            <thead><tr>
+              <th style="width:5px;padding:0"></th><th>#</th><th class="left">Time</th><th>P</th><th>J</th><th>V</th><th class="col-hide">E</th><th class="col-hide">D</th><th class="col-hide">GP</th><th class="col-hide">GC</th><th>SG</th><th>%</th><th class="col-hide">Últimos jogos</th>
+            </tr></thead>
+            <tbody id="standingsBody"></tbody>
+          </table>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="criteria">
+          <b>Critérios de desempate (nesta ordem):</b> 1) Pontos &nbsp;·&nbsp; 2) Vitórias &nbsp;·&nbsp; 3) Saldo de gols &nbsp;·&nbsp; 4) Gols pró &nbsp;·&nbsp; 5) Menos gols sofridos &nbsp;·&nbsp; 6) Ordem alfabética (desempate final determinístico, já que não há sorteio/cartões lançados).
+        </div>
+      </section>
+
+      <section class="card no-print" style="margin-top:16px">
+        <div class="card-h">
+          <div><h2>2 · Jogos e placares</h2><p>Digite os gols de cada partida. A tabela recalcula na hora. Deixe em branco para jogo ainda não realizado.</p></div>
+          <div class="fixtures-head">
+            <select id="roundFilter" style="width:auto;min-width:170px" aria-label="Filtrar rodada">
+              <option value="all">Todas as rodadas</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-b">
+          <div class="toolbar" style="margin-bottom:14px">
+            <button class="btn btn-ghost btn-sm" id="simulateBtn" type="button">🎲 Simular placares restantes</button>
+            <button class="btn btn-ghost btn-sm" id="fillRoundBtn" type="button">Simular só a próxima rodada</button>
+            <button class="btn btn-danger btn-sm" id="clearScoresBtn" type="button">Limpar todos os placares</button>
+          </div>
+          <div id="fixturesList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>Feito em um único arquivo HTML/CSS/JS — sem servidor, sem cadastro. Os dados ficam salvos automaticamente no seu navegador.</footer>
+</div>
+
+<div class="icon-picker" id="iconPicker" hidden>
+  <div class="icon-picker-h"><b>Ícone do time</b><button type="button" class="icon-btn" id="iconPickerClose" aria-label="Fechar">×</button></div>
+  <div class="icon-grid" id="iconGrid"></div>
+  <div class="icon-picker-actions">
+    <label class="btn btn-ghost btn-sm" for="iconUpload" style="cursor:pointer">📷 Enviar imagem</label>
+    <input type="file" id="iconUpload" accept="image/*" hidden>
+    <button class="btn btn-ghost btn-sm" id="iconRemove" type="button">Voltar às iniciais</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="exportCanvas" width="1240" height="400" style="display:none"></canvas>
+
+<script>
+(function(){
+  "use strict";
+  var STORAGE_KEY = "gerador_tabela_campeonato_v2";
+  var DEFAULT_TEAMS = ["Flamengo","Palmeiras","Cruzeiro","Fluminense","Bahia","Athletico Paranaense","Santos","Red Bull Bragantino","Vasco da Gama","Atlético-MG","São Paulo","Corinthians","Coritiba","Vitória","Mirassol","Grêmio","Botafogo","Internacional","Remo","Chapecoense"];
+  var COLORS = ["#c8102e","#0e7a3c","#111111","#e30613","#0a4d8c","#222222","#d22630","#00579f","#0b2a5b","#333333","#7a1fa2","#b45309","#0369a1","#15803d","#be123c","#334155","#92400e","#0f766e","#1d4ed8","#a16207"];
+  var ICONS = ["⚽","🦅","🦁","🐯","🐺","🦊","🐂","🦈","🔥","⭐","👑","💎","🚀","⚡","🛡️","🏆","🐍","🦉","🐴","🐘","🦏","🐊","🐬","🦄"];
+  var idSeq = 1;
+  var toastTimer = null;
+  var pickerTeamId = null;
+  var state = { teams: [], fixtures: [], generated: false };
+
+  function uid(){ return idSeq++; }
+  function makeTeam(name){ return { id: uid(), name: name, icon: "" }; }
+  function $(id){ return document.getElementById(id); }
+
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){
+      t.classList.remove("show");
+      toastTimer = null;
+    }, 2600);
+  }
+
+  function initials(name){
+    var parts = name.trim().split(/\s+/).filter(Boolean);
+    if(!parts.length) return "?";
+    if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+    return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
+  }
+  function colorFor(id){ return COLORS[(id-1)%COLORS.length]; }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
+  function crestInner(t){
+    if(t && t.icon){
+      if(t.icon.indexOf("data:image")===0) return '<img src="'+esc(t.icon)+'" alt="">';
+      return '<span style="font-size:19px;line-height:1">'+esc(t.icon)+'</span>';
+    }
+    return esc(initials(t ? t.name||"Time" : "Time"));
+  }
+  function crestHtml(t){
+    return '<div class="crest" style="background:'+colorFor(t.id)+'" data-icon-picker="'+t.id+'" title="Clique para trocar o ícone">'+crestInner(t)+'</div>';
+  }
+  function setCrest(el, t){
+    if(!el || !t) return;
+    el.innerHTML = crestInner(t);
+    el.style.background = colorFor(t.id);
+  }
+
+  function buildIconGrid(){
+    var grid = $("iconGrid"); if(!grid || grid.children.length) return;
+    ICONS.forEach(function(ic){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "icon-opt"; b.textContent = ic;
+      b.addEventListener("click", function(){ setTeamIcon(ic); });
+      grid.appendChild(b);
+    });
+  }
+  function openIconPicker(teamId){
+    pickerTeamId = teamId;
+    buildIconGrid();
+    $("iconPicker").hidden = false;
+  }
+  function closeIconPicker(){
+    $("iconPicker").hidden = true;
+    pickerTeamId = null;
+    var up = $("iconUpload"); if(up) up.value = "";
+  }
+  function setTeamIcon(icon){
+    var t = teamById(pickerTeamId); if(!t){ closeIconPicker(); return; }
+    t.icon = icon || "";
+    saveState();
+    closeIconPicker();
+    renderAll();
+    toast(t.icon ? "Ícone do " + t.name + " atualizado." : "Ícone removido. Voltou às iniciais.");
+  }
+
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        champName: $("champName").value,
+        format: $("formatSel").value,
+        zone: $("zoneSel").value,
+        idSeq: idSeq,
+        state: state
+      }));
+    }catch(e){}
+  }
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return false;
+      var parsed = JSON.parse(raw);
+      if(!parsed || !parsed.state || !Array.isArray(parsed.state.teams) || parsed.state.teams.length < 2) return false;
+      $("champName").value = typeof parsed.champName === "string" ? parsed.champName : "Brasileirão 2026 — Série A";
+      if(parsed.format) $("formatSel").value = parsed.format;
+      if(parsed.zone) $("zoneSel").value = parsed.zone;
+      state = parsed.state;
+      state.teams.forEach(function(t){ if(typeof t.icon!=="string") t.icon=""; });
+      var maxId = state.teams.reduce(function(m, t){ return Math.max(m, t.id || 0); }, 0);
+      idSeq = Math.max(parsed.idSeq || 1, maxId + 1);
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
+
+  function resetTeams(skipSave){
+    idSeq = 1;
+    state.teams = DEFAULT_TEAMS.map(makeTeam);
+    state.fixtures = [];
+    state.generated = false;
+    if(!skipSave) saveState();
+    renderAll();
+  }
+
+  /* ---------- FIXTURE GENERATION: circle / Berger method ---------- */
+  function generateFixtures(silent){
+    var names = state.teams.map(function(t){return t.name.trim()});
+    if(names.some(function(n){return !n})){ toast("Preencha o nome de todos os times antes de gerar."); return; }
+    if(state.teams.length < 2){ toast("Adicione pelo menos 2 times."); return; }
+    var ids = state.teams.map(function(t){return t.id});
+    var list = ids.slice();
+    if(list.length % 2 === 1){ list.push(null); }
+    var n = list.length;
+    var roundsCount = n - 1;
+    var firstLeg = [];
+    var arr = list.slice();
+    for(var r=0;r<roundsCount;r++){
+      var roundMatches = []; var roundBye = null;
+      for(var i=0;i<n/2;i++){
+        var a = arr[i], b = arr[n-1-i];
+        if(a===null || b===null){ roundBye = (a===null? b : a); continue; }
+        if((r+i)%2===0) roundMatches.push({home:a, away:b});
+        else roundMatches.push({home:b, away:a});
+      }
+      firstLeg.push({matches: roundMatches, bye: roundBye});
+      arr.splice(1,0,arr.pop());
+    }
+    var fixtures = [];
+    firstLeg.forEach(function(rd, idx){
+      rd.matches.forEach(function(m){ fixtures.push({round: idx+1, leg:1, homeId:m.home, awayId:m.away, hg:"", ag:""}); });
+      if(rd.bye!==null && rd.bye!==undefined) fixtures.push({round: idx+1, leg:1, byeId: rd.bye});
+    });
+    if($("formatSel").value === "double"){
+      firstLeg.forEach(function(rd, idx){
+        var rn = roundsCount + idx + 1;
+        rd.matches.forEach(function(m){ fixtures.push({round: rn, leg:2, homeId:m.away, awayId:m.home, hg:"", ag:""}); });
+        if(rd.bye!==null && rd.bye!==undefined) fixtures.push({round: rn, leg:2, byeId: rd.bye});
+      });
+    }
+    state.fixtures = fixtures;
+    state.generated = true;
+    saveState();
+    buildRoundFilter();
+    renderAll();
+    if(!silent) toast("Cruzamento gerado: " + totalRounds() + " rodadas, " + realMatches().length + " jogos.");
+  }
+
+  function realMatches(){ return state.fixtures.filter(function(f){return !f.byeId}); }
+  function totalRounds(){
+    if(!state.fixtures.length) return 0;
+    return Math.max.apply(null, state.fixtures.map(function(f){return f.round}));
+  }
+  function teamById(id){ return state.teams.find(function(t){return t.id===id}); }
+
+  /* ---------- STANDINGS ---------- */
+  function computeStandings(){
+    var map = {};
+    state.teams.forEach(function(t){
+      map[t.id] = { id:t.id, name:t.name, icon:t.icon||"", pts:0, played:0, w:0, d:0, l:0, gf:0, ga:0, form:[] };
+    });
+    realMatches().forEach(function(f){
+      if(f.hg==="" || f.ag==="" || f.hg===null || f.ag===null) return;
+      var hg = parseInt(f.hg,10), ag = parseInt(f.ag,10);
+      if(isNaN(hg)||isNaN(ag)) return;
+      var H = map[f.homeId], A = map[f.awayId];
+      if(!H||!A) return;
+      H.played++; A.played++; H.gf+=hg; H.ga+=ag; A.gf+=ag; A.ga+=hg;
+      if(hg>ag){ H.pts+=3; H.w++; A.l++; H.form.push("V"); A.form.push("D"); }
+      else if(hg<ag){ A.pts+=3; A.w++; H.l++; A.form.push("V"); H.form.push("D"); }
+      else { H.pts+=1; A.pts+=1; H.d++; A.d++; H.form.push("E"); A.form.push("E"); }
+    });
+    var rows = Object.values(map).map(function(r){
+      r.gd = r.gf - r.ga;
+      r.pct = r.played ? Math.round((r.pts/(r.played*3))*100) : 0;
+      r.form = r.form.slice(-5);
+      return r;
+    });
+    rows.sort(function(a,b){
+      if(b.pts!==a.pts) return b.pts-a.pts;
+      if(b.w!==a.w) return b.w-a.w;
+      if(b.gd!==a.gd) return b.gd-a.gd;
+      if(b.gf!==a.gf) return b.gf-a.gf;
+      if(a.ga!==b.ga) return a.ga-b.ga;
+      return a.name.localeCompare(b.name,"pt-BR");
+    });
+    return rows;
+  }
+
+  function zoneFor(pos, total){
+    var mode = $("zoneSel").value;
+    if(mode==="none" || !state.generated) return {cls:"z-none", label:""};
+    if(mode==="simple"){
+      if(pos<=4) return {cls:"z-g4", label:"Classificação"};
+      if(total>=8 && pos>total-4) return {cls:"z-z4", label:"Rebaixamento"};
+      return {cls:"z-none", label:""};
+    }
+    if(pos<=4) return {cls:"z-g4", label:"Libertadores"};
+    if(pos<=6) return {cls:"z-pre", label:"Pré-Libertadores"};
+    if(pos<=12 && total>12) return {cls:"z-sula", label:"Sul-Americana"};
+    if(total>=8 && pos>total-4) return {cls:"z-z4", label:"Rebaixamento"};
+    return {cls:"z-none", label:""};
+  }
+
+  /* ---------- RENDER ---------- */
+  function renderTeams(){
+    var el = $("teamList"); el.innerHTML="";
+    state.teams.forEach(function(t, idx){
+      var row = document.createElement("div"); row.className="team-row";
+      row.innerHTML = crestHtml(t)+
+        '<input type="text" value="'+esc(t.name)+'" aria-label="Nome do time '+(idx+1)+'" data-team="'+t.id+'">'+
+        '<button type="button" class="icon-btn" data-icon-btn="'+t.id+'" aria-label="Escolher ícone do time" title="Escolher ícone">😀</button>'+
+        '<button type="button" class="icon-btn" data-remove="'+t.id+'" aria-label="Remover '+esc(t.name)+'">×</button>';
+      el.appendChild(row);
+    });
+    el.querySelectorAll("input[data-team]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var t = teamById(parseInt(inp.dataset.team,10)); if(t){ t.name = inp.value; }
+        saveState();
+        renderStandings(); renderFixtures(); renderHeaderStats();
+        var crest = inp.parentElement.querySelector(".crest");
+        setCrest(crest, t);
+        $("tableTitle").textContent = $("champName").value.trim() || "Classificação";
+      });
+    });
+    el.querySelectorAll("[data-icon-picker],[data-icon-btn]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = parseInt(btn.dataset.iconPicker || btn.dataset.iconBtn,10);
+        openIconPicker(id);
+      });
+    });
+    el.querySelectorAll("[data-remove]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(state.teams.length<=2){ toast("O campeonato precisa de pelo menos 2 times."); return; }
+        var id = parseInt(btn.dataset.remove,10);
+        state.teams = state.teams.filter(function(t){return t.id!==id});
+        state.fixtures = []; state.generated=false;
+        saveState();
+        buildRoundFilter();
+        renderAll(); toast("Time removido. Gere o cruzamento novamente.");
+      });
+    });
+  }
+
+  function renderStandings(){
+    var rows = computeStandings();
+    var body = $("standingsBody"); body.innerHTML="";
+    if(!rows.length){ body.innerHTML='<tr><td colspan="13" class="empty">Adicione times para ver a tabela.</td></tr>'; return; }
+    rows.forEach(function(r, i){
+      var pos = i+1; var z = zoneFor(pos, rows.length);
+      var formHtml = '<div class="form">';
+      var filled = r.form.slice();
+      while(filled.length<5) filled.unshift("");
+      filled.forEach(function(f){ formHtml += f ? '<span class="dot '+f+'">'+f+'</span>' : '<span class="dot blank">–</span>'; });
+      formHtml += '</div>';
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td class="zone '+z.cls+'"></td>'+
+        '<td class="pos">'+pos+'</td>'+
+        '<td class="left"><div class="team-cell">'+crestHtml(r)+'<span class="team-name">'+esc(r.name)+'</span></div></td>'+
+        '<td class="pts">'+r.pts+'</td><td>'+r.played+'</td><td>'+r.w+'</td>'+
+        '<td class="col-hide">'+r.d+'</td><td class="col-hide">'+r.l+'</td>'+
+        '<td class="col-hide">'+r.gf+'</td><td class="col-hide">'+r.ga+'</td>'+
+        '<td>'+(r.gd>0?'+':'')+r.gd+'</td><td>'+r.pct+'%</td>'+
+        '<td class="col-hide">'+formHtml+'</td>';
+      body.appendChild(tr);
+    });
+    body.querySelectorAll("[data-icon-picker]").forEach(function(c){
+      c.addEventListener("click", function(){ openIconPicker(parseInt(c.dataset.iconPicker,10)); });
+    });
+    var mode = $("zoneSel").value; var lg = $("legend");
+    if(!state.generated || mode==="none"){ lg.innerHTML = '<span>As cores de zona aparecem depois que o cruzamento é gerado.</span>'; }
+    else if(mode==="simple"){ lg.innerHTML = '<span><i style="background:var(--g4)"></i>G4 — classificação</span><span><i style="background:var(--z4)"></i>Z4 — rebaixamento</span>'; }
+    else { lg.innerHTML = '<span><i style="background:var(--g4)"></i>Libertadores</span><span><i style="background:var(--pre)"></i>Pré-Libertadores</span>'+(rows.length>12?'<span><i style="background:var(--sula)"></i>Sul-Americana</span>':'')+'<span><i style="background:var(--z4)"></i>Rebaixamento</span>'; }
+    $("tableTitle").textContent = $("champName").value.trim() || "Classificação";
+  }
+
+  function buildRoundFilter(){
+    var sel = $("roundFilter"); var cur = sel.value;
+    sel.innerHTML = '<option value="all">Todas as rodadas</option>';
+    for(var r=1;r<=totalRounds();r++){
+      var o=document.createElement("option"); o.value=String(r); o.textContent="Rodada "+r+(state.fixtures.some(function(f){return f.round===r&&f.leg===2})?" · Returno":" · Turno");
+      sel.appendChild(o);
+    }
+    if(cur!=="all" && parseInt(cur,10)<=totalRounds()) sel.value=cur;
+  }
+
+  function updateMatchVisuals(matchEl, roundBox, fixture){
+    var hWin = fixture.hg !== "" && fixture.ag !== "" && parseInt(fixture.hg, 10) > parseInt(fixture.ag, 10);
+    var aWin = fixture.hg !== "" && fixture.ag !== "" && parseInt(fixture.ag, 10) > parseInt(fixture.hg, 10);
+    var homeLabel = matchEl.querySelector(".mteam.home");
+    var awayLabel = matchEl.querySelector(".mteam:not(.home)");
+    if(homeLabel) homeLabel.classList.toggle("winner", hWin);
+    if(awayLabel) awayLabel.classList.toggle("winner", aWin);
+
+    if(roundBox){
+      var rn = fixture.round;
+      var items = state.fixtures.filter(function(f){ return f.round === rn; });
+      var played = items.filter(function(f){ return !f.byeId && f.hg !== "" && f.ag !== ""; }).length;
+      var total = items.filter(function(f){ return !f.byeId; }).length;
+      var legLabel = items[0].leg === 2 ? "Returno" : "Turno";
+      var counter = roundBox.querySelector(".round-h span");
+      if(counter) counter.textContent = legLabel + " · " + played + "/" + total + " jogos realizados";
+    }
+  }
+
+  function renderFixtures(){
+    var list = $("fixturesList"); list.innerHTML="";
+    if(!state.generated){
+      list.innerHTML = '<div class="empty">Nenhum jogo gerado ainda.<br>Configure os times ao lado e toque em <b>“Gerar cruzamento de jogos”</b>.</div>';
+      return;
+    }
+    var filter = $("roundFilter").value;
+    var rounds = [];
+    for(var r=1;r<=totalRounds();r++) rounds.push(r);
+    if(filter!=="all") rounds = [parseInt(filter,10)];
+    rounds.forEach(function(rn){
+      var items = state.fixtures.filter(function(f){return f.round===rn});
+      if(!items.length) return;
+      var played = items.filter(function(f){return !f.byeId && f.hg!=="" && f.ag!=="";}).length;
+      var total = items.filter(function(f){return !f.byeId}).length;
+      var box = document.createElement("div"); box.className="round";
+      var legLabel = items[0].leg===2 ? "Returno" : "Turno";
+      box.innerHTML = '<div class="round-h"><b>Rodada '+rn+'</b><span>'+legLabel+' · '+played+'/'+total+' jogos realizados</span></div>';
+      items.forEach(function(f){
+        if(f.byeId){
+          var bt = teamById(f.byeId);
+          var d=document.createElement("div"); d.className="bye";
+          d.innerHTML = 'Folga nesta rodada: <input type="text" class="bye-input" data-team="'+f.byeId+'" value="'+esc(bt?bt.name:"")+'" aria-label="Time de folga">';
+          box.appendChild(d); return;
+        }
+        var H = teamById(f.homeId), A = teamById(f.awayId);
+        var div = document.createElement("div"); div.className="match";
+        var hWin = f.hg!==""&&f.ag!==""&&parseInt(f.hg,10)>parseInt(f.ag,10);
+        var aWin = f.hg!==""&&f.ag!==""&&parseInt(f.ag,10)>parseInt(f.hg,10);
+        div.innerHTML =
+          '<input type="text" class="mteam home '+(hWin?"winner":"")+'" data-team="'+f.homeId+'" value="'+esc(H?H.name:"")+'" aria-label="Time da casa">'+
+          '<div class="score"><input type="number" min="0" max="30" inputmode="numeric" aria-label="Gols '+(H?esc(H.name):"")+'" data-fixture="'+state.fixtures.indexOf(f)+'" data-side="hg" value="'+f.hg+'"><em>×</em><input type="number" min="0" max="30" inputmode="numeric" aria-label="Gols '+(A?esc(A.name):"")+'" data-fixture="'+state.fixtures.indexOf(f)+'" data-side="ag" value="'+f.ag+'"></div>'+
+          '<input type="text" class="mteam '+(aWin?"winner":"")+'" data-team="'+f.awayId+'" value="'+esc(A?A.name:"")+'" aria-label="Time visitante">';
+        box.appendChild(div);
+      });
+      list.appendChild(box);
+    });
+    list.querySelectorAll("input[data-fixture]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var f = state.fixtures[parseInt(inp.dataset.fixture,10)];
+        var digits = inp.value.replace(/[^\d]/g, "");
+        if(digits === ""){
+          inp.value = "";
+          f[inp.dataset.side] = "";
+        } else {
+          var num = Math.max(0, Math.min(30, parseInt(digits, 10)));
+          inp.value = String(num);
+          f[inp.dataset.side] = String(num);
+        }
+        saveState();
+        updateMatchVisuals(inp.closest(".match"), inp.closest(".round"), f);
+        renderStandings();
+        renderHeaderStats();
+      });
+    });
+    list.querySelectorAll("input[data-team]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var id = parseInt(inp.dataset.team,10);
+        var t = teamById(id); if(!t) return;
+        t.name = inp.value;
+        saveState();
+        document.querySelectorAll('input[data-team="'+id+'"]').forEach(function(other){
+          if(other!==inp && other.value!==inp.value) other.value = inp.value;
+        });
+        var teamListInput = document.querySelector('#teamList input[data-team="'+id+'"]');
+        if(teamListInput){
+          var crest = teamListInput.parentElement.querySelector(".crest");
+          setCrest(crest, t);
+        }
+        renderStandings();
+        renderHeaderStats();
+        $("tableTitle").textContent = $("champName").value.trim() || "Classificação";
+      });
+    });
+  }
+
+  function renderHeaderStats(){
+    var matches = realMatches();
+    var played = matches.filter(function(f){return f.hg!==""&&f.ag!=="";});
+    var goals = played.reduce(function(s,f){return s+(parseInt(f.hg,10)||0)+(parseInt(f.ag,10)||0)},0);
+    $("statTeams").textContent = state.teams.length;
+    $("statRounds").textContent = totalRounds();
+    $("statPlayed").textContent = played.length + "/" + matches.length;
+    $("statGoals").textContent = goals;
+    $("statAvg").textContent = played.length ? (goals/played.length).toFixed(2).replace(".",",") : "0,00";
+    var sub = $("tableSub");
+    if(!state.generated) sub.textContent = "Gere o cruzamento para começar a lançar os placares.";
+    else if(played.length===0) sub.textContent = "Nenhum jogo realizado ainda — lance os placares abaixo.";
+    else if(played.length===matches.length) sub.textContent = "Campeonato encerrado — todos os jogos realizados.";
+    else sub.textContent = played.length + " de " + matches.length + " jogos realizados · faltam " + (matches.length-played.length) + ".";
+  }
+  function renderAll(){ renderTeams(); renderStandings(); renderFixtures(); renderHeaderStats(); }
+
+  /* ---------- ACTIONS ---------- */
+  $("addTeamBtn").addEventListener("click", function(){
+    state.teams.push(makeTeam("Novo Time " + state.teams.length));
+    state.fixtures=[]; state.generated=false;
+    saveState(); buildRoundFilter(); renderAll();
+    toast("Time adicionado. Edite o nome e gere o cruzamento novamente.");
+  });
+  $("generateBtn").addEventListener("click", function(){ generateFixtures(false); });
+  $("shuffleBtn").addEventListener("click", function(){
+    for(var i=state.teams.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=state.teams[i]; state.teams[i]=state.teams[j]; state.teams[j]=tmp; }
+    state.fixtures=[]; state.generated=false;
+    saveState(); buildRoundFilter(); renderAll(); toast("Ordem dos times embaralhada.");
+  });
+  $("resetTeamsBtn").addEventListener("click", function(){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    resetTeams(false);
+    buildRoundFilter();
+    toast("Exemplo restaurado com 20 times.");
+  });
+  $("formatSel").addEventListener("change", saveState);
+  $("zoneSel").addEventListener("change", function(){ saveState(); renderStandings(); });
+  $("roundFilter").addEventListener("change", renderFixtures);
+  $("champName").addEventListener("input", function(){ saveState(); $("tableTitle").textContent = this.value.trim()||"Classificação"; });
+  $("iconPickerClose").addEventListener("click", closeIconPicker);
+  $("iconRemove").addEventListener("click", function(){ setTeamIcon(""); });
+  $("iconPicker").addEventListener("click", function(e){ if(e.target===$("iconPicker")) closeIconPicker(); });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeIconPicker(); });
+  $("iconUpload").addEventListener("change", function(){
+    var file = this.files && this.files[0]; if(!file) return;
+    if(!file.type || file.type.indexOf("image/")!==0){ toast("Escolha um arquivo de imagem."); return; }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var size = 96;
+        var cv = document.createElement("canvas"); cv.width = size; cv.height = size;
+        var cx = cv.getContext("2d");
+        var s = Math.min(img.width, img.height), sx = (img.width-s)/2, sy = (img.height-s)/2;
+        cx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+        setTeamIcon(cv.toDataURL("image/png"));
+      };
+      img.onerror = function(){ toast("Não consegui ler essa imagem."); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $("clearScoresBtn").addEventListener("click", function(){
+    realMatches().forEach(function(f){ f.hg=""; f.ag=""; });
+    saveState(); renderAll(); toast("Todos os placares foram limpos.");
+  });
+  function simulate(fixtures){
+    fixtures.forEach(function(f){
+      if(f.hg===""||f.ag===""){ f.hg=String(Math.floor(Math.random()*4)); f.ag=String(Math.floor(Math.random()*4)); }
+    });
+  }
+  $("simulateBtn").addEventListener("click", function(){
+    if(!state.generated){ toast("Gere o cruzamento primeiro."); return; }
+    simulate(realMatches()); saveState(); renderAll(); toast("Placares restantes simulados (0 a 3 gols por time).");
+  });
+  $("fillRoundBtn").addEventListener("click", function(){
+    if(!state.generated){ toast("Gere o cruzamento primeiro."); return; }
+    for(var r=1;r<=totalRounds();r++){
+      var items = realMatches().filter(function(f){return f.round===r});
+      if(items.some(function(f){return f.hg===""||f.ag==="";})){ simulate(items); saveState(); renderAll(); toast("Rodada "+r+" simulada."); return; }
+    }
+    toast("Todas as rodadas já estão completas.");
+  });
+
+  /* ---------- EXPORT PNG ---------- */
+  $("exportBtn").addEventListener("click", function(){
+    var rows = computeStandings();
+    if(!rows.length){ toast("Não há tabela para exportar."); return; }
+    var W = 1240, rowH = 52, headerH = 150, footerH = 64, titleH = 58;
+    var H = headerH + titleH + rows.length*rowH + footerH;
+    var canvas = $("exportCanvas"); canvas.width=W; canvas.height=H;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#0b5d2e"; ctx.fillRect(0,0,W,headerH);
+    ctx.fillStyle="#c6f16d"; ctx.font="700 22px Barlow, sans-serif";
+    ctx.fillText("CLASSIFICAÇÃO • PONTOS CORRIDOS", 48, 52);
+    ctx.fillStyle="#ffffff"; ctx.font="700 52px 'Barlow Condensed', Barlow, sans-serif";
+    var title = ($("champName").value.trim()||"Campeonato");
+    ctx.fillText(title.toUpperCase().slice(0,44), 48, 108);
+    ctx.font="500 20px Barlow, sans-serif"; ctx.fillStyle="#d9eadb";
+    var matches = realMatches(); var played = matches.filter(function(f){return f.hg!==""&&f.ag!=="";}).length;
+    ctx.fillText(played+" de "+matches.length+" jogos realizados  •  Rodada atual: "+currentRound()+" de "+totalRounds(), 48, 136);
+    ctx.textAlign="right"; ctx.fillStyle="#ffffff"; ctx.font="700 24px Barlow, sans-serif";
+    ctx.fillText(new Date().toLocaleDateString("pt-BR"), W-48, 60); ctx.textAlign="left";
+    var cols = [ {x:48,w:44,label:"#"}, {x:100,w:330,label:"TIME"}, {x:440,w:60,label:"P"}, {x:505,w:55,label:"J"}, {x:565,w:55,label:"V"}, {x:625,w:55,label:"E"}, {x:685,w:55,label:"D"}, {x:745,w:65,label:"GP"}, {x:815,w:65,label:"GC"}, {x:885,w:65,label:"SG"}, {x:955,w:70,label:"%"}, {x:1035,w:157,label:"ÚLTIMOS 5"} ];
+    var y = headerH;
+    ctx.fillStyle="#eef1ea"; ctx.fillRect(0,y,W,titleH);
+    ctx.fillStyle="#5c6b5f"; ctx.font="700 17px Barlow, sans-serif";
+    cols.forEach(function(c){ ctx.fillText(c.label, c.x, y+36); });
+    y += titleH;
+    rows.forEach(function(r, i){
+      var pos=i+1; var z=zoneFor(pos, rows.length);
+      if(i%2===1){ ctx.fillStyle="#f7f9f5"; ctx.fillRect(0,y,W,rowH); }
+      var zoneColor = {"z-g4":"#0e7a3c","z-pre":"#2563eb","z-sula":"#ea7a12","z-z4":"#d92d20"}[z.cls];
+      if(zoneColor){ ctx.fillStyle=zoneColor; ctx.fillRect(0,y,7,rowH); }
+      ctx.fillStyle="#142118"; ctx.font="800 22px Barlow, sans-serif";
+      ctx.fillText(String(pos), cols[0].x, y+35);
+      ctx.fillStyle=colorFor(r.id); ctx.beginPath(); ctx.arc(cols[1].x+16, y+rowH/2, 15, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle="#fff"; ctx.textAlign="center";
+      if(r.icon && r.icon.indexOf("data:image")!==0){
+        ctx.font="20px Barlow, sans-serif";
+        ctx.fillText(r.icon, cols[1].x+16, y+rowH/2+7);
+      } else {
+        ctx.font="800 12px Barlow, sans-serif";
+        ctx.fillText(initials(r.name), cols[1].x+16, y+rowH/2+4);
+      }
+      ctx.textAlign="left";
+      ctx.fillStyle="#142118"; ctx.font="700 21px Barlow, sans-serif";
+      ctx.fillText(r.name.slice(0,26), cols[1].x+42, y+35);
+      ctx.font="800 22px Barlow, sans-serif"; ctx.fillText(String(r.pts), cols[2].x, y+35);
+      ctx.font="500 20px Barlow, sans-serif";
+      [r.played,r.w,r.d,r.l,r.gf,r.ga,(r.gd>0?"+":"")+r.gd,r.pct+"%"].forEach(function(v,vi){ ctx.fillText(String(v), cols[3+vi].x, y+35); });
+      var fx = cols[11].x+4;
+      var filled = r.form.slice(); while(filled.length<5) filled.unshift("");
+      filled.forEach(function(f, fi){
+        var cx = fx + fi*30;
+        ctx.beginPath(); ctx.arc(cx+11, y+rowH/2, 11, 0, Math.PI*2);
+        ctx.fillStyle = f==="V"?"#12994a":f==="D"?"#d92d20":f==="E"?"#98a29a":"#e3e8e1"; ctx.fill();
+        if(f){ ctx.fillStyle="#fff"; ctx.font="800 11px Barlow, sans-serif"; ctx.textAlign="center"; ctx.fillText(f, cx+11, y+rowH/2+4); ctx.textAlign="left"; }
+      });
+      ctx.strokeStyle="#e6eae3"; ctx.beginPath(); ctx.moveTo(0,y+rowH); ctx.lineTo(W,y+rowH); ctx.stroke();
+      y += rowH;
+    });
+    ctx.fillStyle="#5c6b5f"; ctx.font="500 17px Barlow, sans-serif";
+    ctx.fillText("Desempate: pontos › vitórias › saldo de gols › gols pró › menos gols sofridos › ordem alfabética.", 48, y+38);
+    var a=document.createElement("a");
+    a.download = "tabela-" + (title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"campeonato") + ".png";
+    a.href = canvas.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Imagem PNG da tabela baixada.");
+  });
+
+  function currentRound(){
+    for(var r=1;r<=totalRounds();r++){
+      var items = realMatches().filter(function(f){return f.round===r});
+      if(items.some(function(f){return f.hg===""||f.ag==="";})) return r;
+    }
+    return totalRounds()||0;
+  }
+
+  /* init */
+  if(loadState()){
+    buildRoundFilter();
+    renderAll();
+  } else {
+    resetTeams(true);
+    generateFixtures(true);
+    var demoScores = [[2,1],[0,0],[3,1],[1,2],[2,0],[1,1],[0,2],[2,2],[1,0],[3,2],[0,1],[2,2],[1,3],[2,0],[1,1],[2,1],[0,1],[1,0],[3,0],[2,2],[1,2],[0,0],[2,1],[1,1],[3,1],[0,2],[2,0],[1,0],[2,2],[1,3]];
+    var idx=0;
+    realMatches().forEach(function(f){ if(f.round<=3 && idx<demoScores.length){ f.hg=String(demoScores[idx][0]); f.ag=String(demoScores[idx][1]); idx++; } });
+    saveState();
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
