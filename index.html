@@ -40,6 +40,12 @@
   .champ-input::placeholder{color:#cfe3d1}
   .hero-edit{max-width:320px;width:100%}
   .hero-edit label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);display:block;margin-bottom:6px}
+  .apk-box{margin-top:14px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px 14px}
+  .apk-box p{margin:0 0 10px;font-size:13px;line-height:1.45;color:#eaf5ec}
+  .apk-box p b{color:#fff}
+  .apk-btn{display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:#0d2b12;font-weight:800;font-size:14.5px;padding:10px 16px;border-radius:999px;text-decoration:none}
+  .apk-btn:hover{filter:brightness(1.07)}
+  .apk-note{display:block;margin-top:8px;font-size:12px;color:#cfe3d1}
   /* LAYOUT */
   .grid{display:grid;grid-template-columns:340px 1fr;gap:16px;margin-top:16px;align-items:start}
   @media(max-width:900px){.grid{grid-template-columns:1fr}}
@@ -163,6 +169,11 @@
       <div class="hero-edit">
         <label for="champName">Nome do campeonato</label>
         <input class="champ-input" id="champName" type="text" value="Brasileirão 2026 — Série A">
+        <div class="apk-box">
+          <p><b>Tem app pra Android!</b><br>Baixe a versão nativa do gerador no celular.</p>
+          <a class="apk-btn" href="tabela-de-campeonato.apk" download>↓ Baixar app Android (APK)</a>
+          <span class="apk-note">Grátis • sem anúncios • 2,7 MB • v2.0</span>
+        </div>
       </div>
     </div>
     <div class="hero-stats">
